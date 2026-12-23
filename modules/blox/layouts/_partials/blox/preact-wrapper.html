@@ -12,7 +12,7 @@
 {{/* Prepare props for the Preact component */}}
 {{ $props := dict 
   "content" $block.content
-  "design" $block.design
+  "design" ($block.design | default dict)
   "id" $block_id
   "type" $block_type
 }}
