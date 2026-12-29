@@ -1,0 +1,22 @@
+{{/* Color mode menu: Automatic (follows the device), Light, Dark. The button's
+     icon shows the choice, not the resulting color, so "automatic" is visible.
+     Behavior: js/hb-theme.js. Look: css/components/navbar.css. */}}
+{{- $label := i18n "theme_toggle" | default "Dark / light mode" -}}
+{{- $modes := slice
+  (dict "id" "system" "label" (i18n "theme_auto" | default "Automatic"))
+  (dict "id" "light" "label" (i18n "theme_light" | default "Light"))
+  (dict "id" "dark" "label" (i18n "theme_dark" | default "Dark"))
+-}}
+<div class="theme-chooser">
+  <button type="button" class="navbar-icon theme-toggle" accesskey="t" title="{{ $label }}" aria-label="{{ $label }}" aria-haspopup="menu" aria-expanded="false">
+    {{- range $modes }}{{ partial "components/theme-icon.html" .id }}{{ end -}}
+  </button>
+  <div class="theme-menu" role="menu" aria-label="{{ $label }}" hidden>
+    {{- range $modes }}
+    <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-theme-choice="{{ .id }}">
+      {{- partial "components/theme-icon.html" .id -}}
+      <span>{{ .label }}</span>
+    </button>
+    {{- end }}
+  </div>
+</div>

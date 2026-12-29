@@ -1,68 +1,84 @@
-// Hugo Blox Kit Light / Dark theme toggle
+// Hugo Blox Kit color mode menu: system (follows the device), light, dark.
+import {applyTheme, THEME_KEY, themeChoice} from "./hb-init.js";
+
 document.addEventListener("DOMContentLoaded", () => {
-  addThemeToggleListener();
-});
+  const choosers = [...document.querySelectorAll(".theme-chooser")];
 
-function addThemeToggleListener() {
-  const defaultTheme = window.hbb.defaultTheme;
-  const themeToggleButtons = document.querySelectorAll(".theme-toggle");
-
-  // Change the icons of the buttons based on previous settings or system theme
-  if (
-    localStorage.getItem("wc-color-theme") === "dark" ||
-    (!("wc-color-theme" in localStorage) &&
-      ((window.matchMedia("(prefers-color-scheme: dark)").matches && defaultTheme === "system") || defaultTheme === "dark"))
-  ) {
-    themeToggleButtons.forEach((el) => {
-      el.dataset.theme = "dark";
+  const refresh = () => {
+    applyTheme();
+    const choice = themeChoice();
+    document.querySelectorAll("[data-theme-choice]").forEach((item) => {
+      item.setAttribute("aria-checked", String(item.dataset.themeChoice === choice));
     });
-  } else {
-    themeToggleButtons.forEach((el) => {
-      el.dataset.theme = "light";
-    });
-  }
+    // Dispatch `hbThemeChange` event to support themeable user plugins.
+    document.dispatchEvent(
+      new CustomEvent("hbThemeChange", {
+        detail: {isDarkTheme: () => document.documentElement.classList.contains("dark")},
+      }),
+    );
+  };
 
-  // Add click event handler to the light/dark buttons
-  themeToggleButtons.forEach((el) => {
-    el.addEventListener("click", () => {
-      console.debug("Theme toggled");
-      if (localStorage.getItem("wc-color-theme")) {
-        if (localStorage.getItem("wc-color-theme") === "light") {
-          window.hbb.setDarkTheme();
-          localStorage.setItem("wc-color-theme", "dark");
-        } else {
-          window.hbb.setLightTheme();
-          localStorage.setItem("wc-color-theme", "light");
+  choosers.forEach((chooser) => {
+    const button = chooser.querySelector(".theme-toggle");
+    const menu = chooser.querySelector(".theme-menu");
+    const items = [...menu.querySelectorAll("[data-theme-choice]")];
+
+    const close = (refocus) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (refocus) button.focus();
+    };
+    const open = () => {
+      menu.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      (items.find((i) => i.getAttribute("aria-checked") === "true") || items[0]).focus();
+    };
+
+    button.addEventListener("click", () => (menu.hidden ? open() : close(true)));
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        const choice = item.dataset.themeChoice;
+        // Nothing stored = the site's default mode.
+        if (choice === window.hbb.defaultTheme) localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, choice);
+        refresh();
+        close(true);
+      });
+    });
+    chooser.addEventListener("keydown", (e) => {
+      if (menu.hidden) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          open();
         }
-      } else {
-        if (document.documentElement.classList.contains("dark")) {
-          window.hbb.setLightTheme();
-          localStorage.setItem("wc-color-theme", "light");
-        } else {
-          window.hbb.setDarkTheme();
-          localStorage.setItem("wc-color-theme", "dark");
-        }
+        return;
       }
-      el.dataset.theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
-
-      // Dispatch `hbThemeChange` event to support themeable user plugins.
-      const themeChangeEvent = new CustomEvent("hbThemeChange", {
-        detail: {
-          isDarkTheme: () => document.documentElement.classList.contains("dark"),
-        },
-      });
-      document.dispatchEvent(themeChangeEvent);
+      const i = items.indexOf(document.activeElement);
+      const target = {
+        ArrowDown: items[(i + 1) % items.length],
+        ArrowUp: items[(i - 1 + items.length) % items.length],
+        Home: items[0],
+        End: items[items.length - 1],
+      }[e.key];
+      if (target) {
+        e.preventDefault();
+        target.focus();
+      } else if (e.key === "Escape") {
+        close(true);
+      } else if (e.key === "Tab") {
+        close(false);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!chooser.contains(e.target)) close(false);
     });
   });
 
-  // Listen for dark mode toggling in OS
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
-    if (defaultTheme === "system" && !("wc-color-theme" in localStorage)) {
-      event.matches ? window.hbb.setDarkTheme() : window.hbb.setLightTheme();
-      themeToggleButtons.forEach((el) => {
-        const isDark = document.documentElement.classList.contains("dark");
-        el.dataset.theme = isDark ? "dark" : "light";
-      });
-    }
+  refresh();
+  // The device switched modes, or another tab changed the choice.
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
+  window.addEventListener("storage", (e) => {
+    if (e.key === THEME_KEY || e.key === null) refresh();
   });
-}
+});

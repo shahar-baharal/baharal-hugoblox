@@ -1,4 +1,4 @@
-import {applyHugoStyleFixes, initTheme} from "./hb-init.js";
+import {applyHugoStyleFixes, applyTheme} from "./hb-init.js";
 
 // Initialize Hugo Blox Kit global object
 const root = document.documentElement;
@@ -27,5 +27,5 @@ window.hbb = {
   },
 };
 
-initTheme();
+applyTheme();
 applyHugoStyleFixes();

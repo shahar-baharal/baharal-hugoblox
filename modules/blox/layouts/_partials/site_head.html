@@ -229,7 +229,7 @@
   {{ $js_params := dict "hugoEnvironment" hugo.Environment "i18n" $i18n }}
   {{ $js_hugoblox := resources.Get "js/hb-code-copy.js" | js.Build (dict "targetPath" (printf "js/hugoblox-core-%s.js" .Lang ) "params" $js_params) }}
   {{ $js_hugoblox := $js_hugoblox | resources.Minify }}
-  {{- $js_theme := resources.Get "js/hb-theme.js" | resources.Minify -}}
+  {{- $js_theme := resources.Get "js/hb-theme.js" | js.Build | resources.Minify -}}
   {{- $js_lang := resources.Get "js/hb-i18n.js" | resources.Minify -}}
   {{- $js_nav := resources.Get "js/hb-nav.js" | resources.Minify -}}
   {{- $js_sidebar := resources.Get "js/hb-sidebar.js" | resources.Minify -}}

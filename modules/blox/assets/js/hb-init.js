@@ -1,25 +1,23 @@
 // Hugo Blox JS Global Init (CSP-friendly)
-export function initTheme() {
-  const root = document.documentElement;
-  const defaultTheme = root.dataset.wcThemeDefault;
-  const setDark = () => {
-    root.classList.add("dark");
-    root.style.colorScheme = "dark";
-  };
-  const setLight = () => {
-    root.classList.remove("dark");
-    root.style.colorScheme = "light";
-  };
+export const THEME_KEY = "wc-color-theme";
 
-  if ("wc-color-theme" in localStorage) {
-    localStorage.getItem("wc-color-theme") === "dark" ? setDark() : setLight();
-  } else {
-    if (defaultTheme === "dark") setDark();
-    else if (defaultTheme === "light") setLight();
-    else if (defaultTheme === "system") {
-      window.matchMedia("(prefers-color-scheme: dark)").matches ? setDark() : setLight();
-    }
-  }
+// The visitor's choice, or the site's default: "system", "light" or "dark".
+export function themeChoice() {
+  const modes = ["system", "light", "dark"];
+  const stored = localStorage.getItem(THEME_KEY);
+  if (modes.includes(stored)) return stored;
+  const fallback = document.documentElement.dataset.wcThemeDefault;
+  return modes.includes(fallback) ? fallback : "system";
+}
+
+export function applyTheme() {
+  const root = document.documentElement;
+  const choice = themeChoice();
+  const dark = choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  root.classList.toggle("dark", dark);
+  root.style.colorScheme = dark ? "dark" : "light";
+  // CSS picks the menu button's icon from this, before first paint.
+  root.dataset.themeChoice = choice;
 }
 
 export function applyHugoStyleFixes() {
