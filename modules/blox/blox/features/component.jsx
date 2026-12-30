@@ -54,6 +54,30 @@ function GridLayout({items, iconMap, item_images, compact = false}) {
   );
 }
 
+// One centered row of picture + name, no descriptions: for a short set of labels
+// (4-6). Wraps to three per row on phones; a short last row stays centered.
+function RowLayout({items, iconMap}) {
+  return (
+    <ul class="flex flex-wrap justify-center gap-y-8 max-w-6xl mx-auto">
+      {items.map((item, idx) => (
+        <li key={idx} class="w-1/3 md:w-1/6 px-1.5 text-center">
+          {item.icon && iconMap[item.icon] && (
+            <div class="flex justify-center items-center mx-auto mb-4 w-14 h-14 lg:w-16 lg:h-16 rounded-2xl bg-primary-100 dark:bg-primary-900/40 text-primary-600 dark:text-primary-300">
+              <Icon svg={iconMap[item.icon]} attributes={{class: "inline-block", style: "height:1.75rem;width:auto"}} />
+            </div>
+          )}
+          {item.name && (
+            <h3
+              class="text-base leading-snug font-bold text-gray-900 dark:text-white tracking-tight text-balance"
+              dangerouslySetInnerHTML={{__html: renderInline(item.name)}}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function BentoLayout({items, iconMap, item_images}) {
   // First item is the featured "large" card spanning 2 cols (md+) and 2 rows (lg+).
   // grid-flow-dense lets remaining items pack the gaps cleanly across counts (4–7).
@@ -102,6 +126,8 @@ export const FeaturesBlock = ({content = {}, design = {}, icon_svgs = {}, item_i
         {items.length > 0 &&
           (layout === "bento" ? (
             <BentoLayout items={items} iconMap={icon_svgs} item_images={item_images} />
+          ) : layout === "row" ? (
+            <RowLayout items={items} iconMap={icon_svgs} />
           ) : (
             <GridLayout items={items} iconMap={icon_svgs} item_images={item_images} compact={design.compact === true} />
           ))}
