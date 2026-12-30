@@ -672,3 +672,27 @@
 
 - id: feedback_widget_answer_negative
   translation: 😡 No
+
+- id: block_contact_click_to_copy
+  translation: Clic para copiar
+
+- id: block_contact_copied
+  translation: ¡Copiado!
+
+- id: block_contact_send_message
+  translation: Enviar un mensaje
+
+- id: block_contact_call_me
+  translation: Llámenos
+
+- id: block_contact_email_label
+  translation: Correo electrónico
+
+- id: block_contact_phone_label
+  translation: Teléfono
+
+- id: block_contact_whatsapp_label
+  translation: WhatsApp
+
+- id: block_contact_whatsapp_cta
+  translation: Enviar un mensaje
