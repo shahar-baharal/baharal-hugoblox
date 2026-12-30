@@ -273,7 +273,7 @@
         {{ if gt (len $address_lines) 0 }}
         <div class="text-gray-600 dark:text-gray-300">
           {{ range $address_lines }}
-          <p>{{ . }}</p>
+          <p><bdi>{{ . }}</bdi></p>
           {{ end }}
         </div>
         {{ end }}
